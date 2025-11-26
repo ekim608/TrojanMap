@@ -1,6 +1,6 @@
 #ifndef TROJAN_MAP_H
 #define TROJAN_MAP_H
-
+ 
 #include <math.h>
 
 #include <algorithm>

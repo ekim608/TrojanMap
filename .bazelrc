@@ -1,3 +1,5 @@
+common --enable_workspace
+
 # Address sanitizer configuration.
 # ASAN_SYMBOLIZER_PATH=/usr/local/Cellar/llvm/13.0.0_1/bin/llvm-symbolizer
 
@@ -23,3 +25,11 @@ build:ubsan --copt -fno-omit-frame-pointer
 build:ubsan --linkopt -fsanitize=undefined
 build:ubsan --sandbox_debug 
 build:ubsan --spawn_strategy=standalone
+
+build --cxxopt=-std=c++17
+build --linkopt=-Wl,-rpath,/usr/lib/x86_64-linux-gnu
+build --linkopt=-Wl,-rpath,/lib/x86_64-linux-gnu
+build --crosstool_top=@bazel_tools//tools/cpp:toolchain
+
+# Run under a clean environment to avoid Snap's glibc
+run --run_under="env -i PATH=/usr/bin:/bin LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu DISPLAY=$DISPLAY"

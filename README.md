@@ -242,6 +242,10 @@ Time taken by function: 2 ms
 ```
 
 - What is the runtime of your algorithm? 
+The runtime of my algorithm is O(n * m) where n is the number of nodes in the "data" map
+and m is the average length of a location's name.
+
+
 - (Optional) Can you do it faster than `O(n)`?
 
 ## Item 2-1: Find the place's coordinates in the Map (Phase 1)

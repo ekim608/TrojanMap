@@ -1,4 +1,4 @@
-#include "trojanmap.h"
+#include "trojanmap.h" 
 
 //-----------------------------------------------------
 // TODO: Students should implement the following:
@@ -10,8 +10,11 @@
  * @param  {std::string} id : location id
  * @return {double}         : latitude
  */
-double TrojanMap::GetLat(const std::string &id) { 
-  return 0;
+double TrojanMap::GetLat(const std::string &id) {
+  if (data.find(id) != data.end()){ //if the find function returns an iterator to end(), means id doesn't exist in the data/unordered map
+    return data[id].lat;
+  }
+  return -1;
 }
 
 /**
@@ -22,7 +25,10 @@ double TrojanMap::GetLat(const std::string &id) {
  * @return {double}         : longitude
  */
 double TrojanMap::GetLon(const std::string &id) {
-  return 0;
+  if (data.find(id) != data.end()){ //if the find function returns an iterator to end(), means id doesn't exist in the data/unordered map
+    return data[id].lon;
+  }
+  return -1;
 }
 
 /**
@@ -33,7 +39,10 @@ double TrojanMap::GetLon(const std::string &id) {
  * @return {std::string}    : name
  */
 std::string TrojanMap::GetName(const std::string &id) {
-  return "";
+  if (data.find(id) != data.end()) { //if the find function returns an iterator to end(), means id doesn't exist in the data/unordered map
+    return data[id].name;
+  }
+  return "NULL";
 }
 
 /**
@@ -44,6 +53,9 @@ std::string TrojanMap::GetName(const std::string &id) {
  * @return {std::vector<std::string>}  : neighbor ids
  */
 std::vector<std::string> TrojanMap::GetNeighborIDs(const std::string &id) {
+  if (data.find(id) != data.end()){ //if the find function returns an iterator to end(), means id doesn't exist in the data/unordered map
+    return data[id].neighbors;
+  }
   return {};
 }
 
@@ -56,8 +68,12 @@ std::vector<std::string> TrojanMap::GetNeighborIDs(const std::string &id) {
  * @return {std::string}               : id
  */
 std::string TrojanMap::GetID(const std::string &name) {
-  std::string res = "";
-  return res;
+  for (const auto &entry : data) { //iterate through all pairs in the unordered map ("data"). "entry" is a constant reference to a single pair
+    if (entry.second.name == name){ //the "second" part of the const "pair" is an instance of the Node class which has a "name" attribute associated with it
+      return entry.first; //if the node in the pair has a name that matches the name being passed into  the function, return its corresponding id
+    }
+  }
+  return "";
 }
 
 /**
@@ -68,8 +84,15 @@ std::string TrojanMap::GetID(const std::string &name) {
  * @return {std::pair<double,double>}  : (lat, lon)
  */
 std::pair<double, double> TrojanMap::GetPosition(std::string name) {
-  std::pair<double, double> results(-1, -1);
-  return results;
+  for (const auto &entry : data) { //iterate through all pairs in the unordered map ("data"). "entry" is a constant reference to a single pair
+    if (entry.second.name == name){ //the "second" part of the const "pair" is an instance of the Node class which has a "name" attribute associated with it
+      
+      //if the node in the pair has a name that matches the name being passed into the function,
+      //return the node's latitude and longitude (as a pair)
+      return std::pair<double, double> (entry.second.lat, entry.second.lon);
+    }
+  }
+  return {-1, -1};
 }
 
 /**
@@ -102,9 +125,34 @@ std::string TrojanMap::FindClosestName(std::string name) {
  * @return {std::vector<std::string>}  : a vector of full names
  */
 std::vector<std::string> TrojanMap::Autocomplete(std::string name) {
+  
   std::vector<std::string> results;
+  
+  if (name.empty()) {return results;} //if the "name" string is an empty string just immediately return the empty vector
+
+  
+  std::string lowercase_input;
+  for (char c : name) {
+    lowercase_input += std::tolower(c); //convert input to all lowercase characters; gradually build the string
+  }
+
+
+  //this loop will iterate through all entries in the "data" unordered map
+  for (auto &entry : data) {
+    std::string lowercase_node_name; //string to hold the lowercase version of a node's name
+
+    for (char c : entry.second.name) { //"entry.second.name" gets the "name" attribute of the node
+      lowercase_node_name += std::tolower(c); //build the temporary string that has the lowercase version of the node's name
+    }
+
+    //check if the node's name starts with the lowercase version of input
+    if (lowercase_node_name.find(lowercase_input) == 0) {  //should match starting at beginning (index 0)
+      results.push_back(entry.second.name); //store original version of name that isn't converted to all lowercase
+    }
+  }
   return results;
 }
+
 
 /**
  * GetAllCategories: Return all the possible unique location categories, i.e.

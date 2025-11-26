@@ -32,13 +32,32 @@ git_repository(
 )
 
 new_local_repository(
-	name = "opencv",
-	path = "/opt/homebrew/Cellar/opencv/4.9.0_5",
-	build_file = "opencv.BUILD",
+    name = "opencv",
+    path = "opencv/install",
+    build_file_content = """
+cc_library(
+    name = "opencv",
+    srcs = glob([
+        "lib/*.so*",
+    ]),
+    hdrs = glob([
+        "include/opencv4/**/*.hpp",
+        "include/opencv4/**/*.h",
+    ]),
+    includes = ["include/opencv4"],   # <-- critical fix
+    visibility = ["//visibility:public"],
+    linkopts = [
+        "-lopencv_core",
+        "-lopencv_imgproc",
+        "-lopencv_highgui",
+        "-lopencv_imgcodecs",
+    ],
+)
+""",
 )
 
 new_local_repository(
     name = "ncurses",
-    path = "/opt/homebrew/Cellar/ncurses/6.4",
+    path = "/usr/", # Use this for Ubuntu
     build_file = "ncurses.BUILD",
 )
