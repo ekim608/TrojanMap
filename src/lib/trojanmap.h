@@ -140,7 +140,7 @@ class TrojanMap {
   std::vector<std::string> TrojanPath(std::vector<std::string> &location_names);
     
   // Check whether the id is in square or not
-  bool inSquare(std::string id, std::vector<double> &square);
+  bool inSquare(std::string id, const std::vector<double> &square);
 
   // Get the subgraph based on the input
   std::vector<std::string> GetSubgraph(std::vector<double> &square);
@@ -158,6 +158,9 @@ class TrojanMap {
   std::vector<bool> Queries(const std::vector<std::pair<double, std::vector<std::string>>> &q);
 
   //----------------------------------------------------- User-defined functions
+ private:
+    //This is a DFS helper function for cycle detection
+    bool DFSHelper(std::string node, std::string parent, std::unordered_set<std::string> &visited, const std::vector<double> &square);
 };
 
 #endif

@@ -101,8 +101,53 @@ std::pair<double, double> TrojanMap::GetPosition(std::string name) {
  * @param  {std::string} b          : second string
  * @return {int}                    : edit distance between two strings
  */
-int TrojanMap::CalculateEditDistance(std::string a, std::string b) {     
-  return 0;
+int TrojanMap::CalculateEditDistance(std::string a, std::string b) {
+  std::string lowercase_a; //string to hold lowercase version of 'a' (for case insensitive comparison)
+  std::string lowercase_b; //same thing as above except for string 'b'
+  
+  for (char c : a) { //take all lowercase versions of the characters in 'a' and add to "lowercase_a" string
+    lowercase_a.push_back(std::tolower(c));
+  }
+  for (char c : b) { //take all lowercase versions of the characters in 'b' and add to "lowercase_b" string
+    lowercase_b.push_back(std::tolower(c));
+  }
+
+  //get length of both strings (will be used in dynamic progamming tabulation table)
+  int rows = lowercase_a.size();
+  int cols = lowercase_b.size();
+
+  //2-D table of size (len1+1)x(len2+1) where dp_tabulation[i][j] = minimum edit distance between first i chars of a and first j chars of b
+  //*** The " + 1 " is needed for the rows and columns in the dp table to account for case where either a or b is an empty string
+  std::vector<std::vector<int>> dp_tabulation(rows + 1, std::vector<int>(cols + 1, 0));
+
+  //base case-if b is empty, all i characters from a need to be deleted. So each cell in the first column of the table will just be i (number of characters so far in a)
+  for (int i = 0; i <= rows; i++) {
+    dp_tabulation[i][0] = i;
+  }
+  //base case-if a is empty, all j characters from b need to be added to a make it equal to b. so j operations are needed for each cell
+  for (int j = 0; j <= cols; j++) {
+    dp_tabulation[0][j] = j;
+  }
+
+  //iteratively build the dp table, row by row
+  for (int i = 1; i <= rows; i++){
+    for (int j = 1; j <= cols; j++){
+      if (lowercase_a[i-1] == lowercase_b[j-1]){ //if the current characters in both a and b match, no new operations needed
+        dp_tabulation[i][j] = dp_tabulation[i-1][j-1]; //edit distance is exactly the same as it was for the prefixes without the new character
+      }
+
+      else { //otherwise, means characters in a and b do not match
+
+        //dp[i-1][j] + 1 : deleting a character from string "a". If the last character of "a" needs to be deleted, only the first i-1 characters "a" vs the first j characters of "b" need to be compared
+        //dp[i][j-1] + 1: inserting a character to "a"
+        //dp[i-1][j-1] + 1: replacing a character in "a"
+        //*(the + 1 is to account for the current operation)*
+        //need to take the minimum of these three options
+        dp_tabulation[i][j] = 1 + std::min({dp_tabulation[i - 1][j], dp_tabulation[i][j - 1], dp_tabulation[i - 1][j - 1]});
+      }
+    }
+  }
+  return dp_tabulation[rows][cols]; //last row and last column cell will have edit distance between the full strings a and b
 }
 
 /**
@@ -113,7 +158,21 @@ int TrojanMap::CalculateEditDistance(std::string a, std::string b) {
  * @return {std::string} tmp           : the closest name
  */
 std::string TrojanMap::FindClosestName(std::string name) {
-  std::string tmp = ""; // Start with a dummy word
+  std::string tmp = ""; //start with a dummy word (this will hold the name with the smallest edit distance)
+
+  int smallest_edit_distance = INT_MAX; //start with largest possible integer value
+
+  for (const auto &pair : data) { //iterate through each pair in the "data" map
+    const auto &node = pair.second; //the value (or pair.second) in the "data" unordered_map is a node object
+    
+    int edit_dist = CalculateEditDistance(name, node.name); //use CalculateEditDistance to compute the edit distance between input name and a node's name
+    
+    if (edit_dist < smallest_edit_distance) { //if a node's edit distance is less than the smallest one seen so far, replace it with this new one
+      smallest_edit_distance = edit_dist; //replace old edit distance with new one
+      tmp = node.name; //tmp is now the location name that has the smallest edit distance seen so far
+    }
+  }
+
   return tmp;
 }
 
@@ -161,7 +220,14 @@ std::vector<std::string> TrojanMap::Autocomplete(std::string name) {
  * @return {std::vector<std::string>}  : all unique location categories
  */
 std::vector<std::string> TrojanMap::GetAllCategories() {
-  return {};
+  std::unordered_set<std::string> seen; //set to keep track of whether the location was already seen
+
+  for (const auto &location :  data){ //iterate through all entries given in the data csv file
+    for (const auto &location_attribute : location.second.attributes){ //check all attributes for each individual location
+      seen.insert(location_attribute); //add it to the seen list; duplicates won't be addded twice since it is an unordered_set
+      }
+    }
+  return std::vector<std::string>(seen.begin(), seen.end()); //use the vector constructor that takes 2 iterators (from the "seen" set) and copies over all the elements
 }
 
 /**
@@ -174,7 +240,39 @@ std::vector<std::string> TrojanMap::GetAllCategories() {
  */
 std::vector<std::string> TrojanMap::GetAllLocationsFromCategory(
     std::string category) {
-  std::vector<std::string> res;
+
+  std::vector<std::string> res; //vector of ids that match category (to be filled)
+
+  std::string lowercase_category; //need to convert input to lowercase to allow function to be case insensitive
+  
+  for (char c : category) {
+    lowercase_category += std::tolower(c); //incrementally build the lowercase version of the category
+  }
+  
+  
+  for (const auto &pair : data) {//iterate through all pairs in the "data" map
+
+    const auto &node = pair.second; //the values (pair.second) of each pair in the unordered_map are the nodes themselves
+
+    for (const auto &attrib : node.attributes) {//individually check each of the attributes (if there are multiple) of the node
+      std::string lowercase_attribute;
+
+      for (auto c : attrib) {
+        lowercase_attribute += std::tolower(c); //need to convert each potential character in one of the node's attributes to lower case to compare with lowercase_category
+      }
+
+      if (lowercase_attribute == lowercase_category) {
+        res.push_back(node.id);  //store the node ID
+        break; //attribute was found so no need to check other attributes for this node
+      }
+    }
+  }
+
+  //if no matches found, return (-1,-1)
+  if (res.empty()) {
+    res = {"-1", "-1"};
+  }
+
   return res;
 }
 
@@ -188,7 +286,17 @@ std::vector<std::string> TrojanMap::GetAllLocationsFromCategory(
  * @return {std::vector<std::string>}     : ids
  */
 std::vector<std::string> TrojanMap::GetLocationRegex(std::regex location) {
-  return {};
+
+  std::vector<std::string> result;
+  
+  for (const auto &pair : data) { //iterate through all nodes in the dataset
+    const auto &node = pair.second;
+    
+    if (std::regex_match(node.name, location)) { //check if the node's name matches the regex
+      result.push_back(node.id);
+    }
+  }
+  return result; //empty if there were no matches
 }
 
 /**
@@ -244,9 +352,61 @@ double TrojanMap::CalculatePathLength(const std::vector<std::string> &path) {
  */
 std::vector<std::string> TrojanMap::CalculateShortestPath_Dijkstra(
     std::string location1_name, std::string location2_name) {
-  std::vector<std::string> path;
-  return path;
+      std::vector<std::string> path; //vector to store the shortest path
+      
+      //using the GetID function to get the corresponding ID's of the locations
+      std::string start = GetID(location1_name);
+      std::string end = GetID(location2_name);
+      
+      if (start.empty() || end.empty()) {return {};} //edge case: if the function returned an empty string for either location, no path can be returned because it wouldn't exist
+      
+      std::unordered_map<std::string, double> dist; //stores shortest distance from starting node to every other node
+      std::unordered_map<std::string, std::string> prev; //stores the previous node (predecessors) in the shortest path
+      
+      for (auto &pair : data) { //distance from starting location to all other locations starts as infinity
+        dist[pair.first] = DBL_MAX;
+      }
+      dist[start] = 0; //distance from starting node to itself is 0
+      
+      //priority queue (min-heap). stores (distance, node), smallest distance first
+      std::priority_queue<std::pair<double, std::string>, std::vector<std::pair<double, std::string>>, std::greater<std::pair<double, std::string>>> p_queue;
+      
+      p_queue.push({0, start}); //push the starting node/location onto the priority queue
+      
+      //main loop; keep exploring until queue is empty
+      while (!p_queue.empty()) {
+        std::string closest_node = p_queue.top().second; //pop the node with the smallest distance at top of queue
+        p_queue.pop();
+        
+        if (closest_node == end) {break;}  //can stop the loop if the destination is reached
+        
+        //explore all neighbors of the popped node
+        for (auto &neighbor : data[closest_node].neighbors) {
+
+          //take the the shortest distance so far from the start to closest node and add the distance from closest node to its neighbor
+          double new_dist = dist[closest_node] + CalculateDistance(closest_node, neighbor);
+          
+          if (new_dist < dist[neighbor]) { //if the new computed distance is shorter, update distance and predecessor
+            dist[neighbor] = new_dist;
+            prev[neighbor] = closest_node;
+            p_queue.push({dist[neighbor], neighbor});
+          }
+        }
+      }
+      //reconstruct path from end to start using the prev map
+      for (std::string location = end; !location.empty(); location = prev[location]) {
+        path.push_back(location);
+        if (location == start) {break;} //reached the starting node, so can stop iteration
+      }
+      
+      std::reverse(path.begin(), path.end()); //reverse to get path from start to end
+
+      if (path.empty() || path.front() != start) { //if path does not start at the start node, return empty. means path is invalid/doesn't exist
+        return {};
+      } 
+      return path;
 }
+
 
 /**
  * CalculateShortestPath_Bellman_Ford: Given 2 locations, return the shortest
@@ -259,8 +419,59 @@ std::vector<std::string> TrojanMap::CalculateShortestPath_Dijkstra(
  */
 std::vector<std::string> TrojanMap::CalculateShortestPath_Bellman_Ford(
     std::string location1_name, std::string location2_name) {
-  std::vector<std::string> path;
-  return path;
+      
+      std::vector<std::string> path; //vector to store the shortest path
+      
+      //using the GetID function to get the corresponding ID's of the locations
+      std::string start = GetID(location1_name);
+      std::string end = GetID(location2_name);
+
+      if (start.empty() || end.empty()) {return {};} //edge case: if the function returned an empty string for either location, no path can be returned because it wouldn't exist
+      
+      std::unordered_map<std::string, double> dist; //stores shortest distance from starting node to every other node
+      std::unordered_map<std::string, std::string> prev; //stores the previous node (predecessors) in the shortest path
+      
+      for (auto &pair : data) { //distance from starting location to all other locations starts as infinity
+        dist[pair.first] = DBL_MAX;
+      }
+      dist[start] = 0; //distance from starting node to itself is 0
+      
+
+      for (size_t i = 0; i < data.size() - 1; i++) { //algorithm can run at most n-1 times where n is the total number of nodes
+        bool updated = false; //boolean variable to keep track if any distance changed. if so, can exit the loop early
+        
+        for (auto &pair : data) { //check every pair in the data map
+          std::string curr_node = pair.first;
+          
+          if (dist[curr_node] == DBL_MAX) {continue;} //skip if node is unreachable
+          
+          //for every neighbor of the current node, calculate distance from node to neighbor
+          for (auto &neighbor : pair.second.neighbors) {
+            double new_dist = dist[curr_node] + CalculateDistance(curr_node, neighbor);
+            
+            if (new_dist < dist[neighbor]) { //if new distance is shorter, update distance and predecessor
+              dist[neighbor] = new_dist;
+              prev[neighbor] = curr_node;
+              updated = true;
+            }
+          }
+        }
+        if (!updated) {break;} //if no update happened in this round, can stop now
+      }
+
+      //reconstruct path from end to start using the prev map
+      for (std::string location = end; !location.empty(); location = prev[location]) {
+        path.push_back(location);
+        if (location == start) {break;} //reached the starting node, so can stop iteration
+      }
+      
+      std::reverse(path.begin(), path.end()); //reverse to get path from start to end
+
+      if (path.empty() || path.front() != start) { //if path does not start at the start node, return empty. means path is invalid/doesn't exist
+        return {};
+      } 
+
+      return path;
 }
 
 /**
@@ -378,8 +589,53 @@ std::vector<std::vector<std::string>> TrojanMap::ReadDependenciesFromCSVFile(
 std::vector<std::string> TrojanMap::DeliveringTrojan(
     std::vector<std::string> &locations,
     std::vector<std::vector<std::string>> &dependencies) {
-  std::vector<std::string> result;
-  return result;     
+      
+      std::vector<std::string> result;
+      
+      //first build adjacency list and indegree map for each of the locations
+      std::unordered_map<std::string, std::vector<std::string>> adj_list; //adjacency list: nodes to list of neighbors
+      std::unordered_map<std::string, int> indegree; //indegree count for each node (number of edges going into the node)
+      
+      for (auto location : locations) { //initialize indegree for all locations to 0
+        indegree[location] = 0;
+      }
+      
+      //fill adjacency list and indegree counts
+      for (auto &depend : dependencies) {
+        if (depend.size() != 2) {continue;} //skip if dependency is not size 2 (source, destination), means the line in the CSV file might be incorrectly formatted
+        std::string source = depend[0]; //index 0 is source node
+        std::string dest = depend[1]; //index 1 is destination node
+        adj_list[source].push_back(dest); //mapping source to its list of neighbors
+        indegree[dest]++; //since destination has 1 more indegree
+      }
+        
+        //next queue all nodes with indegree 0 (no incoming edges)
+        std::queue<std::string> queue_BFS;
+        for (auto location : locations) {
+          if (indegree[location] == 0) {
+            queue_BFS.push(location); //add to queue to visit the node with no incoming edges immediately
+          }
+        }
+        
+        //standard BFS implementation with queue. Process the queue until empty
+        while (!queue_BFS.empty()) {
+          std::string node = queue_BFS.front(); //get the node in the front of the queue
+          queue_BFS.pop();
+          result.push_back(node); //add node to result ordering
+          
+          //reduce indegree of neighbors
+          for (auto neighbor : adj_list[node]) {
+            indegree[neighbor]--; //decrement since one of the prerequisites is satisfied
+            
+            if (indegree[neighbor] == 0) { //if no more prerequisites, can visit the neighbor, so push onto the queue
+              queue_BFS.push(neighbor);
+            }
+          }
+        }
+        //checking for cycle
+        if (result.size() != locations.size()) {return {};} //if not all nodes were processed, there is a cycle, so no valid ordering
+        
+        return result; //otherwise return result vector
 }
 
 /**
@@ -389,8 +645,13 @@ std::vector<std::string> TrojanMap::DeliveringTrojan(
  * @param  {std::vector<double>} square: four vertexes of the square area
  * @return {bool}                      : in square or not
  */
-bool TrojanMap::inSquare(std::string id, std::vector<double> &square) {
-  return true;
+bool TrojanMap::inSquare(std::string id, const std::vector<double> &square) {
+  //vertices of the square are stored in the order (according to README): left, right, upper, and lower
+  double longitude = data[id].lon;
+  double latitude = data[id].lat; 
+
+  //check if the location's longitude and latitude are within the square's bounds given the ordering in the "square" vector (left, right, upper, and lower)
+  return (longitude >= square[0] && longitude <= square[1]) && (latitude <= square[2] && latitude >= square[3]);
 }
 
 
@@ -406,8 +667,47 @@ bool TrojanMap::inSquare(std::string id, std::vector<double> &square) {
 std::vector<std::string> TrojanMap::GetSubgraph(std::vector<double> &square) {
   // include all the nodes in subgraph
   std::vector<std::string> subgraph;
+
+  for (const auto &pair : data) { //iterate over all pairs in the data
+    if (inSquare(pair.second.id, square)) { //use inSquare to check if the node is within a given square
+      subgraph.push_back(pair.second.id); //ad to vector if within bounds of square
+    }
+  }
+
   return subgraph;
 }
+
+
+
+/**
+ * This is a DFS Helper function for the cycle detection function below
+ * @param {std::string} node: current node being explored
+ * @param {std::string} parent: the parent node we came from to get to current node(used to avoid false cycle detection)
+ * @param {std::unordered_set<std::string>} &visited: set of nodes already visited
+ * @param {std::vector<double>} &square: the 4 bounds of the square area
+ * @return {bool}: true if a cycle is found starting from this node
+ */
+bool TrojanMap::DFSHelper(std::string node, std::string parent, std::unordered_set<std::string> &visited, const std::vector<double> &square) {
+  visited.insert(node); //mark the current node as visited
+
+  for (auto &neighbor : data[node].neighbors) { //check all neighbors of current node
+    
+    if (!inSquare(neighbor, square)) {continue;} //need to make sure neighbors are inside the square subgraph. if not, skip iteration
+
+    if (visited.count(neighbor) == 0) { //if the neighbor is within the square area but not visited yet, make a recursive call
+      if (DFSHelper(neighbor, node, visited, square)) { //if the recursive call returns true, means a cycle was found
+        return true;
+      } 
+    }
+    else if (neighbor != parent) {  //means neighbor was already visited and it is not the parent, so implies there is a cycle
+      return true;
+    }
+  }
+  return false; //if none of the above cases were true, means no cycle is found so return false
+}
+
+
+
 
 /**
  * Cycle Detection: Given four points of the square-shape subgraph, return true
@@ -419,7 +719,18 @@ std::vector<std::string> TrojanMap::GetSubgraph(std::vector<double> &square) {
  * @return {bool}: whether there is a cycle or not
  */
 bool TrojanMap::CycleDetection(std::vector<std::string> &subgraph, std::vector<double> &square) {
-  return false;
+  std::unordered_set<std::string> visited; //set to keep track of visited nodes so far
+
+  //run DFS from each node in the subgraph
+  for (auto &id : subgraph) {
+    if (visited.count(id) == 0) { //if the location id in the square hasn't been visited yet
+      
+      if (DFSHelper(id, "", visited, square)) { //call the helper function to explore neighbors (I am using "" as the starting parent node, since the first node doesn't have a parent)
+        return true; //cycle found
+      }
+    }
+  }
+  return false; //no cycles detected in any component
 }
 
 /**

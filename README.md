@@ -379,6 +379,26 @@ Please report and compare the time spent by these algorithms.
 
 Your table should show have at least 15 rows.
 
+______________________________MY TABLE_______________________________________:
+
+| Point A to Point B      | Dijkstra | Bellman Ford| Bellman Ford optimized|
+| -------------------- | ----------- |-------------|-----------------------|
+| Lululemon - Chase    |  11 ms      | 291027 ms |   3194 ms  |
+| City Tacos - Adam's Fuel |  3 ms      | 19322 ms |   1 ms  |
+| Ralphs - KFC         |  27 ms      | 92218 ms |   3482 ms  |
+| CVS Pharmacy - Foshay Learning Center  |  65 ms      | 77149 ms |   3115 ms  |
+| The Hoxton - Target  |  44 ms      | 121493 ms |   3677 ms  |
+| Chevron 2 - Stimson House  |  22 ms      | 78112 ms |   3119 ms  |
+| Adams & Hoover - Target  |  9 ms      | 81223 ms |   3884 ms  |
+| Pizza King - Popeyes 1  |  8 ms      | 100242 ms |   4273 ms  |
+| Burger King 1 - Mercado la paloma |  29 ms      | 277181 ms |   4902 ms  |
+| The Mirage - The Hoxton |  79 ms      | 19284 ms |   3774 ms  |
+| George Tirebiter - Target |  17 ms      | 16407 ms |   4716 ms  |
+| Starbucks 2 - USC Parking |  14 ms      | 18722 ms |   3537 ms  |
+| USC Village Gym - Ralphs |  25 ms      | 21809 ms |   4031 ms  |
+| USC Credit Union - CAVA |  7 ms      | 11237 ms |   2928 ms  |
+| Rossoblue - Il Giardino |  33 ms      | 10936 ms |   5524 ms  |
+
 Example
 ```
 **************************************************************

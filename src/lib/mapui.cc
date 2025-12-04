@@ -104,13 +104,34 @@ void MapUI::PrintMenu() {
         "**************************************************************\n";
     std::cout << menu << std::endl;
     // fill in here
+    
+    auto start = std::chrono::high_resolution_clock::now();
     auto output = map.GetAllCategories();
-    for (auto x: output) {
-      std::cout << "\""  << x  << "\"" << ", ";
+    auto stop = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start);
+
+    menu = "*************************Results******************************\n";
+    std::cout << menu;
+
+    if (!output.empty()){
+      for (auto x: output) { //print out each of the categories in the output separated by comma
+        std::cout << "\""  << x  << "\"" << ", ";
+      }
+      std::cout << std::endl;
     }
+    else {
+      std::cout << "No categories were found." << std::endl; //this will not likely happen, but maybe if a different data.csv file is given with no categories
+    }
+
+    menu = "**************************************************************\n";
+    std::cout << menu;
+    std::cout << "Time taken by function: " << duration.count()/1000 << " ms" << std::endl << std::endl;
+    
     PrintMenu();
     break;
   }
+
+
   case 4:
   {
     menu =
@@ -119,18 +140,40 @@ void MapUI::PrintMenu() {
         "**************************************************************\n";
     std::cout << menu << std::endl;
     // fill in here 
-    menu = "Please input the category:";
+
+    menu = "Please input the category: ";
     std::cout << menu;
     std::string input1;
     getline(std::cin, input1);
+
+    auto start = std::chrono::high_resolution_clock::now();
     auto output = map.GetAllLocationsFromCategory(input1);
-    for (auto x: output) {
+    auto stop = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start);
+
+    menu = "*************************Results******************************\n";
+    std::cout << menu;
+    
+    if (!output.empty() && output[0] != "-1"){ //if output isn't empty and (-1,-1) wasn't returned, means some locations fall in the user inputted category
+      for (auto x: output) {
       std::cout << "\""  << x << "\"" << ", ";
     }
+    std::cout << std::endl;
     PlotPoints(output);
+    }
+    else { //means GetAllLocationsFromCategory returned empty vector
+    std::cout << "No locations were found for category \"" << input1 << "\"" << std::endl;
+    }
+    
+    menu = "**************************************************************\n";
+    std::cout << menu;
+    std::cout << "Time taken by function: " << duration.count()/1000 << " ms" << std::endl << std::endl;
+
     PrintMenu();
     break;
-  }
+}
+
+
   case 5:
   {
      menu =
@@ -139,9 +182,44 @@ void MapUI::PrintMenu() {
         "**************************************************************\n";
     std::cout << menu << std::endl;
     // fill in here
+    
+    std::cout << "Input a regular expression followed by 'Enter': ";
+    std::string regex_str; //string that will hold the regular expression
+    getline(std::cin, regex_str);
+    
+    try { //if regex_input is not a valid expression, std::regex constructor (below) will throw std::regex_error
+      std::regex regular_expression(regex_str); //constructor that takes a string and compiles it into regular expression (AKA regex) object
+      
+      auto start = std::chrono::high_resolution_clock::now();
+      auto output = map.GetLocationRegex(regular_expression);
+      auto stop = std::chrono::high_resolution_clock::now();
+      auto duration = std::chrono::duration_cast<std::chrono::microseconds>(stop - start);
+      
+      menu = "*************************Results******************************\n";
+      std::cout << menu;
+      
+      if (!output.empty()) { //if the regular expression matched at least 1 location, it will print all the ID's that matched with the expression
+        for (auto x : output) { //iterate through the output
+          std::cout << "\"" << x << "\"" << ", ";
+        }
+        std::cout << std::endl;
+      }
+      else {
+        std::cout << "No locations were found based on regular expression." << std::endl;
+      }
+      menu = "**************************************************************\n";
+      std::cout << menu;
+      std::cout << "Time taken by function: " << duration.count()/1000 << " ms" << std::endl << std::endl;
+    }
+    
+    catch (const std::regex_error &e) { //if std::regex regular_expression(regex_str) throws a regex_error exception during the initialization (because input was invalid regex), will be caught by this block
+      std::cout << "Invalid regular expression was entered.\n" << std::endl;
+    }
     PrintMenu();
     break;
   }
+
+
   case 6:
   {
     menu =
