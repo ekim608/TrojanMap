@@ -14,8 +14,7 @@ cc_library(
     hdrs = ["mapui.h"],
     deps = ["@opencv//:opencv", "//src/lib:TrojanMap", "//src/lib:UI", "@ncurses//:main"],
     data = ["data.csv", 
-    "map.png", 
-    "output0.avi","output0_2opt.avi","output0_backtracking.avi"],
+    "map.png"],
     visibility = ["//visibility:public"],
 )
 
