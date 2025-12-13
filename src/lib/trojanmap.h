@@ -161,6 +161,19 @@ class TrojanMap {
  private:
     //This is a DFS helper function for cycle detection
     bool DFSHelper(std::string node, std::string parent, std::unordered_set<std::string> &visited, const std::vector<double> &square);
+
+    //This is a helper function for the backtracking Traveling Trojan function (uses simple recursion and DFS)
+    void BacktrackingHelper(const std::string &start, //starting node (which is fixed)
+    std::vector<std::string> &curr, // current path being built
+    std::unordered_set<std::string> &visited, //Set of nodes/locations already visited
+    const std::vector<std::string> &all_nodes, //all nodes except the starting node
+    double &shortest_dist, //shortest distance found so far
+    std::vector<std::string> &best_path, //shortest path found so far
+    std::vector<std::vector<std::string>> &progress); //vector of all paths created while finding the shortest path
+
+    //same as the Dijkstra function provided in the assignment, except this version takes in location ID's instead of names
+    std::vector<std::string> DijkstraID(const std::string &start_id,const std::string &end_id);
+
 };
 
 #endif
