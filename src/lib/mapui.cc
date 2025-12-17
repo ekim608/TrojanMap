@@ -328,6 +328,8 @@ void MapUI::PrintMenu() {
         "**************************************************************\n";
     std::cout << menu << std::endl;
     std::cout << "Please input the locations filename:";;
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
     std::string locations_filename;
     getline(std::cin, locations_filename);
     std::cout << "Please input the dependencies filename:";;
