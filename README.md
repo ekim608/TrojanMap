@@ -244,12 +244,19 @@ Chevron
 Time taken by function: 2 ms
 ```
 
+| Partial Name      | Time Taken | 
+| ----------------- | ---------- |
+| 'Chi'             |  2 ms      | 
+| "Il Gia"          |  3 ms      | 
+| "ra"              |  1 ms      | 
+| "Ta"              |  1 ms      | 
+
 - What is the runtime of your algorithm? 
-The runtime of my algorithm is O(n * m) where n is the number of nodes in the "data" map
-and m is the average length of a location's name.
+-- The runtime of my algorithm is O(n * m) where n is the number of nodes in the "data" map and m is the average length of a location's name.
 
 
-- (Optional) Can you do it faster than `O(n)`?
+- (Optional) Can you do it faster than `O(n)`? 
+-- Yes, but it would require a trie.
 
 ## Item 2-1: Find the place's coordinates in the Map (Phase 1)
 
@@ -277,6 +284,14 @@ Time taken by function: 1 ms
 ```
 
 <p align="center"><img src="img/Target.png" alt="Target" width="500"/></p>
+
+
+| Location Name     | Time Taken | Coordinates                 |
+| ----------------- | ---------- |-----------------------------|
+| 'Target'          |  2 ms      | Lat: 34.0257, Long: -118.284|
+| "Il Giardino"     |  1 ms      | Lat: 34.0252, Long: -118.284|
+| "Ralphs"          |  1 ms      | Lat: 34.0318, Long: -118.291|
+| "CAVA"            |  2 ms      | Lat: 34.025, Long: -118.284 |
 
 ## Item 2-2: Check Edit Distance Between Two Location Names (Phase 2)
 
@@ -441,6 +456,17 @@ If it does, return true and report the path of the cycle on the map. Otherwise r
 
 **Your report should include at least five examples.**
 
+______________________________MY TABLE_______________________________________:
+
+| Left Bound     | Right Bound | Upper Bound| Lower Bound | Time Taken | Cycle?|
+| -------------- | ----------- |------------|-------------|------------|-------|
+| -118.300       | -118.200    | 34.030     | 34.010      | 1 ms       | Yes   |
+| -118.211       | -118.220    | 34.030     | 34.020      | 0 ms       | No    |
+| -118.322       | -118.260    | 34.010     | 34.030      | 0 ms       | No    |
+| -118.310       | -118.295    | 34.000     | 34.030      | 0 ms       | No    |
+| -118.299       | -118.264    | 34.032     | 34.011      | 1 ms       | Yes   |
+
+
 Example 1:
 ```shell
 Input: square = {-118.299, -118.264, 34.032, 34.011}
@@ -528,6 +554,58 @@ Hint:
 Note
 - **Your report should show several examples of topological sort with at least 5 to 10 nodes.**
 
+
+| LOCATIONS        | DEPENDENCIES       | TIME TAKEN|
+|----------------- |--------------------|-----------|
+|(see locations 1) |(see Dependencies 1)| 5 ms      |
+|(see locations 2) |(see Dependencies 2)| 1 ms      |
+|(see locations 3) |(see Dependencies 3)| 2 ms      |
+
+Locations 1:
+Ralphs
+KFC
+Chick-fil-A
+Lululemon
+City Tacos
+CVS Pharmacy
+Pizza King
+The Mirage
+George Tirebiter
+USC Village Gym
+
+Dependencies 1:
+Ralphs,Lululemon
+Ralphs,City Tacos
+City Tacos,Pizza King
+
+
+Locations 2:
+CVS Pharmacy
+Pizza King
+The Mirage
+George Tirebiter
+USC Village Gym
+
+Dependencies 2:
+CVS Pharmacy,Pizza King
+The Mirage,USC Village Gym
+George Tirebiter,Pizza King
+
+
+Locations 3:
+Ralphs
+KFC
+Chick-fil-A
+Lululemon
+City Tacos
+CVS Pharmacy
+Pizza King
+
+
+Dependencies 3:
+Chick-fil-A,Lululemon
+Ralphs,City Tacos
+City Tacos,Pizza King
 
 Below is an example output of 3 nodes
 ```shell
@@ -617,6 +695,18 @@ Time taken by function: 0 ms
 <p align="center"><img src="img/TSP.png" alt="TSP" width="500"/></p>
 
 <p align="center"><img src="img/output.gif" alt="TSP videos" width="500"/></p>
+
+(For this table, timeout value was set as 8 minutes)
+
+| Number of Points     | Brute Force | Backtracking |  2-opt |
+| -------------------- | ----------- |--------------|--------|
+|        4             |   0 ms      |   0 ms       |   0 ms |
+|        6             |   1 ms      |   0 ms       |   0 ms |
+|        8             |   732  ms   |  354 ms      | 14 ms  |
+|        11            |  561212  ms |  35241 ms    | 62 ms  |
+|        12            |   Timeout   |  212983 ms   | 74 ms  |
+|        13            |   Timeout   |  Timeout     | 81 ms  |
+|        15            |   Timeout   |  Timeout     | 194 ms |
 
 
 ## Item 10: Find Nearby (Phase 3)
