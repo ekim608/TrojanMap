@@ -3,7 +3,7 @@ High-level Overview:
 
 The map itself is represented as an adjacency list (which is implemented as an unordered_map) that maps location ID's to their Nodes, which in turn contain lists of their neighbors and attributes. Each node also contains information regarding the location's coordinates (longitude/latitude), ID, and name.
 
-The overall program is built around this graph abstraction. Functions like Autocomplete, GetPosition, and GetID operate directly on the node data stored in the map and pathfinding algorithms like Dijkstra traverse the adjacency lists to compute shortest paths using geographic distances as edge weights. More complex features—such as the TSP variants—layer additional logic on top of these primitives. 
+The overall program is built around this graph abstraction. Functions like Autocomplete, GetPosition, and GetID operate directly on the node data stored in the map and algorithms like Dijkstra traverse the adjacency lists to compute shortest paths using distances as edge weights. 
 
 <p align="center"><img src="img/all.png" alt="All" width="500"/></p>
 
@@ -16,6 +16,7 @@ This implementation also makes the program easy to extend. Because all data is c
 Detailed description of each function and its time complexity:
 
 | Function Name     | Time Complexity| Description |
+| ----------------- | -------------- | ----------- |
 | GetLat            | O(1)           | Return latitude of a node|
 | GetLon            | O(1)           | Return longitude of a node|
 | GetName           | O(1)           | Return name of a node for a given ID|
@@ -44,6 +45,7 @@ Detailed description of each function and its time complexity:
 Time spent for each function:
 
 | Function Name     | Time Spent|
+| ----------------- | --------- |
 | GetLat            | 5 min     |
 | GetLon            | 5 min     |
 | GetName           | 5 min     |
@@ -152,10 +154,14 @@ The Mirage
 George Tirebiter
 USC Village Gym
 
+
 Dependencies 1:
 Ralphs,Lululemon
 Ralphs,City Tacos
 City Tacos,Pizza King
+
+
+
 
 
 Locations 2:
@@ -169,6 +175,11 @@ Dependencies 2:
 CVS Pharmacy,Pizza King
 The Mirage,USC Village Gym
 George Tirebiter,Pizza King
+
+
+
+
+
 
 
 Locations 3:
