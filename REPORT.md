@@ -8,7 +8,7 @@ The overall program is built around this graph abstraction. Functions like Autoc
 <p align="center"><img src="img/all.png" alt="All" width="500"/></p>
 
 
-This implementation also makes the program easy to extend. Because all data is centralized in the adjacency‑list graph, any new algorithm—cycle detection, clustering, or additional search features—can be implemented by simply traversing or querying the same underlying structure. 
+This implementation also makes the program easy to extend. Because all data is centralized in the adjacency‑list graph, any new algorithm (cycle detection, clustering, or additional search features) can be implemented by simply traversing or querying the same underlying structure. 
 
 <p align="center"><img src="https://ars.els-cdn.com/content/image/3-s2.0-B9780128037386000070-f07-02-9780128037386.jpg" alt="All" width="500"/></p>
 
@@ -69,16 +69,6 @@ Time spent for each function:
 | FindNearby  | 6 hrs   | 
 | Queries  | 6 hrs   |
 | DeliveringTrojan  | 6 hrs   |
-
-
-Discussion, Conclusion, and Lessons Learned:
-This project was extremely challenging for me, especially given that I took it on alone. One of the most challenging tasks was using and integrating the underlying graph representation and use the functions that were already given or ones that I made myself. This forced me to create easy to use data structures and consistent interfaces early on. One of the biggest lessons I learned was how important it is to choose the right algorithm for each function. It is important to weigh the pros and cons of each algorithm like Dijkstra and Bellman Ford and figure which one will work in the least amount of time (if the algorithm even is feasible) and least amount of memory. 
-
-Implementing Dijkstra from scratch challenged me and made me appreciate the role of priority queues. Also, Bellman‑Ford highlighted the trade‑off between runtime and performance (it can handle negative weights, but is much slower than Dikstra in practice).
-
-For me, implementing TSP was the most challenging but made me learn the most. As inefficient as brute force is, it made me realize how much time backtracking can reduce the time it takes to solve TSP. Debugging was another big learning experience. Many issues came from edge cases like forgetting to check for empty IDs or accidentally duplicating nodes when merging shortest‑path segments. These bugs forced me to write more thorough tests and think carefully about edge cases. By the end, I had a much stronger sense of how to run tests for graph algorithms especially when dealing with a huge dataset.
-
-Overall, this project strengthened my understanding of graphs, algorithm design, unit testing, and runtime analysis. It also gave me the chance to think about trade‑offs between using certain algorithms in terms of optimality and efficiency. Overall, I am happy to have done this project given the amount of knowledge I gained.
 
 
 Tables for Functions:
